@@ -23,7 +23,13 @@ public class MapHelper {
                     type.is(MapDecorationTypes.SWAMP_HUT) ||
                     type.is(MapDecorationTypes.WOODLAND_MANSION) ||
                     type.is(MapDecorationTypes.OCEAN_MONUMENT) ||
-                    type.is(MapDecorationTypes.TRIAL_CHAMBERS))
+                    type.is(MapDecorationTypes.TRIAL_CHAMBERS) ||
+                    type.is(MapDecorationTypes.ABANDONED_CAMP) ||
+                    type.is(MapDecorationTypes.ANCIENT_CITY) ||
+                    type.is(MapDecorationTypes.MINESHAFT) ||
+                    type.is(MapDecorationTypes.OCEAN_RUIN_WARM) ||
+                    type.is(MapDecorationTypes.RED_X)
+            )
             {
                 return BlockPos.containing(decoration.x(), 64, decoration.z());
             }

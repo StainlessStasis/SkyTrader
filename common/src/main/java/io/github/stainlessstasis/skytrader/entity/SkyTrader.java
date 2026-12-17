@@ -415,7 +415,7 @@ public class SkyTrader extends WanderingTrader {
             Vec3 kickDir = player.position().subtract(ghast.position()).normalize();
             player.stopRiding();
             player.setDeltaMovement(kickDir.x * 2, 0.75, kickDir.z * 2);
-            player.hurtMarked = true;
+            player.syncVelocity = true;
             player.sendOverlayMessage(Component.translatable(ModConstants.MOD_ID + ".kicked_off_flight").withColor(ModConstants.RED));
             if (player instanceof ServerPlayer serverPlayer) {
                 ModAdvancements.grant(serverPlayer, ModAdvancements.NO_FLY_LIST);

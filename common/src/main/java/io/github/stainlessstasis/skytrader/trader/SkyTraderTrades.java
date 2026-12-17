@@ -24,9 +24,7 @@ import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
 import net.minecraft.world.level.storage.loot.functions.SetStewEffectFunction;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 
 import java.util.HashSet;
 import java.util.List;
@@ -84,7 +82,7 @@ public class SkyTraderTrades {
 
         // sky utility
         TradeBuilder.sell("sell_slow_falling_potion", Items.POTION).price(8).maxUses(8)
-                .withFunction(SetPotionFunction.setPotion(Potions.SLOW_FALLING).build()).build(SKY_TRADER_SKY_UTILITY, context);
+                .withFunction(SetPotionFunction.setPotion(Potions.SLOW_FALLING)).build(SKY_TRADER_SKY_UTILITY, context);
         TradeBuilder.sell("sell_wind_charge", Items.WIND_CHARGE).count(4).price(2).build(SKY_TRADER_SKY_UTILITY, context);
         TradeBuilder.sell("sell_firework_rocket", Items.FIREWORK_ROCKET).count(4).price(6).build(SKY_TRADER_SKY_UTILITY, context);
         TradeBuilder.sell("sell_phantom_membrane", Items.PHANTOM_MEMBRANE).count(2).price(3).build(SKY_TRADER_SKY_UTILITY, context);
@@ -95,9 +93,15 @@ public class SkyTraderTrades {
         TradeBuilder.sell("sell_empty_map", Items.MAP).price(3).build(SKY_TRADER_SKY_UTILITY, context);
 
         TradeBuilder.sell("sell_jump_stew", Items.SUSPICIOUS_STEW).price(4)
-                .withFunction(SetStewEffectFunction.stewEffect().withEffect(MobEffects.JUMP_BOOST, UniformGenerator.between(5, 8)).build()).build(SKY_TRADER_SKY_UTILITY, context);
+                .withFunction(SetStewEffectFunction.stewEffect()
+                        .withEffect(MobEffects.JUMP_BOOST,
+                                Holder.direct(TradeBuilder.intBetween(5, 8)))
+                ).build(SKY_TRADER_SKY_UTILITY, context);
         TradeBuilder.sell("sell_slow_fall_stew", Items.SUSPICIOUS_STEW).price(4)
-                .withFunction(SetStewEffectFunction.stewEffect().withEffect(MobEffects.SLOW_FALLING, UniformGenerator.between(5, 8)).build()).build(SKY_TRADER_SKY_UTILITY, context);
+                .withFunction(SetStewEffectFunction.stewEffect()
+                        .withEffect(MobEffects.SLOW_FALLING,
+                        Holder.direct(TradeBuilder.intBetween(5, 8)))
+                ).build(SKY_TRADER_SKY_UTILITY, context);
 
         // mount utility
         TradeBuilder.sell("sell_saddle", Items.SADDLE).price(5).build(SKY_TRADER_MOUNT_UTILITY, context);
@@ -164,17 +168,17 @@ public class SkyTraderTrades {
                     .map(tradesLookup::getOrThrow)
                     .collect(Collectors.toUnmodifiableList());
 
-            NumberProvider rolls = ConstantValue.exactly(1);
-            if (tradeSetKey.equals(SKY_TRADER_SKY_UTILITY)) rolls = ConstantValue.exactly(3);
-            else if (tradeSetKey.equals(SKY_TRADER_MOUNT_UTILITY)) rolls = ConstantValue.exactly(2);
-            else if (tradeSetKey.equals(SKY_TRADER_COMMON)) rolls = UniformGenerator.between(2, 3);
-            else if (tradeSetKey.equals(SKY_TRADER_RARE)) rolls = UniformGenerator.between(1, 2);
+            ContextIntProvider rolls = TradeBuilder.intExactly(1);
+            if (tradeSetKey.equals(SKY_TRADER_SKY_UTILITY)) rolls = TradeBuilder.intExactly(3);
+            else if (tradeSetKey.equals(SKY_TRADER_MOUNT_UTILITY)) rolls = TradeBuilder.intExactly(2);
+            else if (tradeSetKey.equals(SKY_TRADER_COMMON)) rolls = TradeBuilder.intBetween(2, 3);
+            else if (tradeSetKey.equals(SKY_TRADER_RARE)) rolls = TradeBuilder.intBetween(1, 2);
             else if (tradeSetKey.equals(SKY_TRADER_SNACKS)) {
-                rolls = ConstantValue.exactly(holders.size());
+                rolls = TradeBuilder.intExactly(holders.size());
                 SNACK_ITEM_COUNT = holders.size();
             }
 
-            context.register(tradeSetKey, new TradeSet(HolderSet.direct(holders), rolls, false, Optional.empty()));
+            context.register(tradeSetKey, new TradeSet(HolderSet.direct(holders), Holder.direct(rolls), false, Optional.empty()));
         });
     }
 }

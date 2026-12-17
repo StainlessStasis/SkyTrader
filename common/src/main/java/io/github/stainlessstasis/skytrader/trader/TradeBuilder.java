@@ -1,20 +1,20 @@
 package io.github.stainlessstasis.skytrader.trader;
 
 import io.github.stainlessstasis.skytrader.ModConstants;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.TradeCost;
 import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.UniformGenerator;
 
 import java.util.*;
 
@@ -26,11 +26,13 @@ public class TradeBuilder {
     private final Item sellItem;
     private ItemStackTemplate overrideTemplate = null;
     private int sellCount = 1;
-    private NumberProvider emeraldCost;
+    // emerald price range (min == max means a fixed price)
+    private int minPrice = 1;
+    private int maxPrice = 1;
     private int maxUses = 12;
     private int xp = -1; // calculate based on the emerald cost if not defined later on
     private float reputationDiscount = 0.05f;
-    private final List<LootItemFunction> functions = new ArrayList<>();
+    private final List<LootItemFunction.Builder> functions = new ArrayList<>();
 
     public TradeBuilder(String id, Item sellItem) {
         this.id = id;
@@ -48,22 +50,30 @@ public class TradeBuilder {
         return builder;
     }
 
+    public static ContextIntProvider intExactly(int value) {
+        return new ConstantValue(value);
+    }
+
+    public static ContextIntProvider intBetween(int min, int max) {
+        return new UniformGenerator(
+                Holder.direct(new ConstantValue(min)),
+                Holder.direct(new ConstantValue(max)));
+    }
+
     public TradeBuilder count(int count) {
         this.sellCount = count;
         return this;
     }
 
-    public static NumberProvider fixedPrice(int exact) {
-        return UniformGenerator.between(exact, exact);
-    }
-
     public TradeBuilder price(int min, int max) {
-        this.emeraldCost = UniformGenerator.between(min, max);
+        this.minPrice = min;
+        this.maxPrice = max;
         return this;
     }
 
     public TradeBuilder price(int flatPrice) {
-        this.emeraldCost = fixedPrice(flatPrice);
+        this.minPrice = flatPrice;
+        this.maxPrice = flatPrice;
         return this;
     }
 
@@ -77,7 +87,7 @@ public class TradeBuilder {
         return this;
     }
 
-    public TradeBuilder withFunction(LootItemFunction function) {
+    public TradeBuilder withFunction(LootItemFunction.Builder function) {
         this.functions.add(function);
         return this;
     }
@@ -85,13 +95,7 @@ public class TradeBuilder {
     public ResourceKey<VillagerTrade> build(ResourceKey<TradeSet> tradeSet, BootstrapContext<VillagerTrade> context) {
         int xp = this.xp;
         if (xp == -1) {
-            float cost = 5f;
-            if (emeraldCost instanceof UniformGenerator uniform) {
-                if (uniform.min() instanceof ConstantValue(float value)) cost = value;
-            } else if (emeraldCost instanceof ConstantValue(float value)) {
-                cost = value;
-            }
-
+            float cost = this.minPrice;
             xp = cost > 8 ? 15 : cost > 4 ? 7 : 3;
         }
 
@@ -99,13 +103,21 @@ public class TradeBuilder {
                 ? overrideTemplate
                 : new ItemStackTemplate(this.sellItem, this.sellCount);
 
-        VillagerTrade trade = new VillagerTrade(
-                new TradeCost(Items.EMERALD, this.emeraldCost),
-                template,
-                this.maxUses, xp, this.reputationDiscount, Optional.empty(), this.functions
-        );
+        TradeCost cost;
+        if (this.minPrice == this.maxPrice) {
+            cost = new TradeCost(Items.EMERALD, this.minPrice);
+        } else {
+            Holder<ContextIntProvider> range = Holder.direct(intBetween(this.minPrice, this.maxPrice));
+            cost = new TradeCost(Items.EMERALD, range);
+        }
 
-        context.register(this.key, trade);
+        VillagerTrade.Builder builder = VillagerTrade.builder(cost, template, this.maxUses, xp, this.reputationDiscount);
+
+        for (LootItemFunction.Builder function : this.functions) {
+            builder.addModifier(function);
+        }
+
+        context.register(this.key, builder.build());
 
         CATEGORIZED_TRADES.computeIfAbsent(tradeSet, _ -> new ArrayList<>()).add(this.key);
         return this.key;
