@@ -200,9 +200,11 @@ public class SkyTrader extends WanderingTrader {
 
     @Override
     protected @NonNull SoundEvent getAmbientSound() {
-        if (this.itemExaminationTicks > 0) {
-            return SoundEvents.EMPTY;
-        }
+        // TODO: SoundEvents.EMPTY doesnt exist anymore and it probably isnt safe to return null... so now what?
+        // (it will stay like this for now)
+//        if (this.itemExaminationTicks > 0) {
+//            return SoundEvents.EMPTY;
+//        }
         return super.getAmbientSound();
     }
 
@@ -462,7 +464,7 @@ public class SkyTrader extends WanderingTrader {
             super(
                     trader,
                     PotionContents.createItemStack(Items.POTION, Potions.SLOW_FALLING),
-                    SoundEvents.WANDERING_TRADER_DRINK_POTION,
+                    SoundEvents.WANDERING_TRADER_DRINK_POTION.value(),
                     skyTrader -> {
                         if (skyTrader.hasEffect(MobEffects.SLOW_FALLING)) {
                             return false;

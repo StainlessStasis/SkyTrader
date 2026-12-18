@@ -62,7 +62,7 @@ public class DestinationLocator {
         int surfaceY = serverLevel.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
         if (surfaceY <= serverLevel.getMinY()) {
             var randomState = serverLevel.getChunkSource().randomState();
-            surfaceY = serverLevel.getChunkSource().getGenerator().getBaseHeight(
+            surfaceY = serverLevel.getChunkSource().getGenerator().getFirstFreeHeight(
                     pos.getX(),
                     pos.getZ(),
                     Heightmap.Types.WORLD_SURFACE,

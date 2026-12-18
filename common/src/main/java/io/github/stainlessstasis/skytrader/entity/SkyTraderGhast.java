@@ -21,7 +21,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.player.Player;
@@ -516,7 +516,7 @@ public class SkyTraderGhast extends HappyGhast implements TraceableEntity, Ownab
     protected float computeVerticalInput(int targetTerrainHeight, int hoverHeight, float maxVerticalSpeed) {
         double targetY = targetTerrainHeight + hoverHeight;
         double dy = targetY - this.getY();
-        float proportional = (float) Mth.clamp(dy * 0.1, -maxVerticalSpeed, maxVerticalSpeed);
+        float proportional = (float) Math.clamp(dy * 0.1, -maxVerticalSpeed, maxVerticalSpeed);
         if (dy > 1.0 && proportional < maxVerticalSpeed * 0.3f) {
             return maxVerticalSpeed * 0.3f;
         }
@@ -610,7 +610,7 @@ public class SkyTraderGhast extends HappyGhast implements TraceableEntity, Ownab
         Vec3 direction = new Vec3(dx, 0, dz).normalize();
         steerYawToward(dx, dz);
 
-        double t = Mth.clamp(
+        double t = Math.clamp(
                 (horizontalDist - flight.finalApproachDistance) / (flight.glideStartDistance - flight.finalApproachDistance),
                 0.0, 1.0);
         int targetHoverHeight = (int) Mth.lerp(t, flight.landingHoverHeight, flight.cruiseHoverHeight);
@@ -698,7 +698,7 @@ public class SkyTraderGhast extends HappyGhast implements TraceableEntity, Ownab
         }
 
         float descentSpeed = this.spawnDescent ? flight.spawnDescentSpeed : flight.descendSpeed;
-        float up = (float) Mth.clamp(dy * 0.15, -descentSpeed, descentSpeed);
+        float up = (float) Math.clamp(dy * 0.15, -descentSpeed, descentSpeed);
         float forward = 0f;
         if (horizontalDist > flight.finalApproachDistance) {
             steerYawToward(dx, dz);
@@ -1159,7 +1159,7 @@ public class SkyTraderGhast extends HappyGhast implements TraceableEntity, Ownab
         applyGoalsForState(this.rideState);
     }
 
-    protected class SkyTraderGhastLookControl extends LookControl {
+    protected class SkyTraderGhastLookControl extends StandardLookControl {
         SkyTraderGhastLookControl() {
             super(SkyTraderGhast.this);
         }
@@ -1169,7 +1169,25 @@ public class SkyTraderGhast extends HappyGhast implements TraceableEntity, Ownab
             if (SkyTraderGhast.this.rideState.hasMovement()) {
                 return;
             }
-            super.tick();
+
+            vanillaTick();
+        }
+
+        protected void vanillaTick() {
+            if (isOnStillTimeout()) {
+                float closeAngle = Mth.wrapDegrees90(getYRot());
+                setYRot(getYRot() - closeAngle);
+                setYHeadRot(getYRot());
+            } else if (this.lookAtCooldown > 0) {
+                --this.lookAtCooldown;
+                double xdd = this.wantedX - getX();
+                double zdd = this.wantedZ - getZ();
+                setYRot(-((float)Mth.atan2(xdd, zdd)) * (180F / (float)Math.PI));
+                yBodyRot = getYRot();
+                yHeadRot = yBodyRot;
+            } else {
+                Ghast.faceMovementDirection(this.mob);
+            }
         }
     }
 }

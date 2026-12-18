@@ -84,7 +84,7 @@ public class SkyTraderSpawner implements CustomSpawner {
                 if (spawnDelay <= 0) {
                     data.setSpawnDelay(config.spawnDelayTicks);
                     int chanceToSpawn = data.spawnChance();
-                    int newSpawnChance = Mth.clamp(chanceToSpawn + config.spawnChanceIncrease, config.minSpawnChance, config.maxSpawnChance);
+                    int newSpawnChance = Math.clamp(chanceToSpawn + config.spawnChanceIncrease, config.minSpawnChance, config.maxSpawnChance);
                     data.setSpawnChance(newSpawnChance);
                     if (this.random.nextInt(100) <= chanceToSpawn) {
                         if (this.spawn(level, null, false)) {
