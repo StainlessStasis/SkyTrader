@@ -9,7 +9,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class ModEntityTagProvider extends EntityTypeTagsProvider {
     public ModEntityTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId) {
-        super(output, lookupProvider, modId);
+        super(output, lookupProvider);
     }
 
     @Override

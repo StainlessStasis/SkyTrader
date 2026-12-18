@@ -10,6 +10,6 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 public class DatagenClient {
     @SubscribeEvent
     static void gatherData(GatherDataEvent.Client event) {
-        event.createProvider(output -> new ModItemModelsProvider(output, ModConstants.MOD_ID));
+        event.addProvider(output -> new ModItemModelsProvider(output, ModConstants.MOD_ID));
     }
 }

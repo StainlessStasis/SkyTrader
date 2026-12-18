@@ -1,14 +1,12 @@
 package io.github.stainlessstasis.skytrader.platform;
 
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.serialization.Codec;
 import io.github.stainlessstasis.skytrader.ModConstants;
 import io.github.stainlessstasis.skytrader.ModGameRules;
 import io.github.stainlessstasis.skytrader.ModStats;
 import io.github.stainlessstasis.skytrader.ModAdvancements;
 import io.github.stainlessstasis.skytrader.item.ModItems;
-import net.minecraft.advancements.triggers.CriterionTrigger;
-import net.minecraft.advancements.triggers.ImpossibleTrigger;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -41,14 +39,11 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
 
     @Override
     public Supplier<GameRule<Boolean>> registerBooleanGameRule(String name, GameRuleCategory category, boolean defaultValue) {
-        Supplier<GameRule<?>> registered = GAME_RULES.register(name, () -> new GameRule<>(
-                category, GameRuleType.BOOL, BoolArgumentType.bool(),
+        return GAME_RULES.register(name, () -> new GameRule<>(
+                category, GameRuleType.BOOL, BooleanArgument.INSTANCE,
                 GameRuleTypeVisitor::visitBoolean, Codec.BOOL,
                 b -> b ? 1 : 0, defaultValue, FeatureFlagSet.of()
         ));
-        @SuppressWarnings("unchecked")
-        Supplier<GameRule<Boolean>> typed = (Supplier<GameRule<Boolean>>) (Supplier<?>) registered;
-        return typed;
     }
 
     public static void register(IEventBus bus) {

@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class ModItemModelsProvider extends ModelProvider {
     public ModItemModelsProvider(PackOutput output, String modId) {
-        super(output, modId);
+        super(output);
     }
 
     @Override

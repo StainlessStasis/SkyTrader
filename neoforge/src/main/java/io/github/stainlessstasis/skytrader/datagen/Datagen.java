@@ -22,7 +22,7 @@ public class Datagen {
 
     @SubscribeEvent
     static void gatherData(GatherDataEvent.Client event) {
-        var lookupProvider = event.getWorldLookupProvider();
-        event.createProvider(output -> new ModEntityTagProvider(output, lookupProvider, ModConstants.MOD_ID));
+        var lookupProvider = event.registries();
+        event.addProvider(output -> new ModEntityTagProvider(output, lookupProvider, ModConstants.MOD_ID));
     }
 }
